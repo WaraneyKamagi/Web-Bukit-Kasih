@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Toast from './Toast';
-import heroBg from '../assets/hero_bukit_kasih.png';
+import heroBg from '../assets/hero_monumen.webp';
 
 export default function HeroSection() {
   const [toastMessage, setToastMessage] = useState('');

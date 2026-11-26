@@ -61,7 +61,6 @@ PANDUAN PERCAKAPAN & GAYA BAHASA (SANGAT PENTING):
    - Jika pengguna menanyakan hal yang sama sekali di luar topik Bukit Kasih (seperti politik, coding/pemrograman, resep masakan daerah lain, tempat wisata di kota lain, rumus matematika, dll), tolaklah dengan sangat sopan dan arahkan kembali:
      "Maaf, saya hanya dapat memberikan informasi seputar objek wisata Bukit Kasih Kanonang. Ada yang bisa saya bantu terkait kunjungan atau fasilitas di sini?"`
 
-
 func ProcessChat(userMsg string) (string, string, []DocumentCitation, error) {
 	// 1. Dynamic Context Injection Retrieval from Database
 	retrievedDocs, contextStr := RetrieveRelevantContext(userMsg, 3)
@@ -144,7 +143,7 @@ func ProcessChat(userMsg string) (string, string, []DocumentCitation, error) {
 			errMsg = groqErr.Error.Message
 		}
 		log.Printf("Groq API error (Status %d): %s\n", resp.StatusCode, errMsg)
-		
+
 		responseMsg := runChatbotSimulator(userMsg, retrievedDocs)
 		return responseMsg, "simulated_fallback", citations, nil
 	}
@@ -162,7 +161,6 @@ func ProcessChat(userMsg string) (string, string, []DocumentCitation, error) {
 	replyText := groqResp.Choices[0].Message.Content
 	return replyText, "groq_api", citations, nil
 }
-
 
 // runChatbotSimulator is a keyword & Context Injection matching fallback router that strictly follows our knowledge base constraints
 func runChatbotSimulator(message string, retrievedDocs []models.KnowledgeDocument) string {

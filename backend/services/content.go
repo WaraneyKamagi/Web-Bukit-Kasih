@@ -159,3 +159,143 @@ func UpdateDestination(id string, input dto.DestinationDTO) (dto.DestinationDTO,
 func DeleteDestination(id string) error {
 	return database.DB.Delete(&models.Destination{}, id).Error
 }
+
+// --- TOURISM INFO & FACILITIES ---
+
+func GetTourismInfo() (dto.TourismInfoDTO, error) {
+	var info models.TourismInfo
+	err := database.DB.Order("id asc").First(&info).Error
+	if err != nil {
+		// Return default Bukit Kasih visitor information if table is empty
+		return dto.TourismInfoDTO{
+			OperationalDays:  "Setiap Hari",
+			OperationalHours: "08:00 - 18:00 WITA",
+			TicketPrice:      "Rp 5.000 / orang",
+			TicketNote:       "(Belum termasuk parkir)",
+			ParkingMotor:     "Motor: Rp 3.000",
+			ParkingCar:       "Mobil: Rp 5.000",
+			LocationName:     "Kanonang, Kawangkoan",
+			LocationRegion:   "Kab. Minahasa, Sulut",
+			Tip1Title:        "Gunakan Sepatu yang Nyaman",
+			Tip1Desc:         "Anda akan mendaki sekitar 2.400 anak tangga. Hindari sandal tipis atau sepatu hak tinggi.",
+			Tip2Title:        "Bawa Pakaian Hangat",
+			Tip2Desc:         "Lokasi bukit berada di ketinggian ~800 mdpl. Cuaca bisa menjadi dingin dan berkabut terutama di sore hari.",
+			Tip3Title:        "Bawa Botol Minum",
+			Tip3Desc:         "Jaga hidrasi Anda selama pendakian. Tersedia warung kecil di sepanjang jalan, namun membawa air minum sendiri sangat disarankan.",
+		}, nil
+	}
+	return dto.TourismInfoDTO{
+		ID:               info.ID,
+		OperationalDays:  info.OperationalDays,
+		OperationalHours: info.OperationalHours,
+		TicketPrice:      info.TicketPrice,
+		TicketNote:       info.TicketNote,
+		ParkingMotor:     info.ParkingMotor,
+		ParkingCar:       info.ParkingCar,
+		LocationName:     info.LocationName,
+		LocationRegion:   info.LocationRegion,
+		Tip1Title:        info.Tip1Title,
+		Tip1Desc:         info.Tip1Desc,
+		Tip2Title:        info.Tip2Title,
+		Tip2Desc:         info.Tip2Desc,
+		Tip3Title:        info.Tip3Title,
+		Tip3Desc:         info.Tip3Desc,
+	}, nil
+}
+
+func UpdateTourismInfo(input dto.TourismInfoDTO) (dto.TourismInfoDTO, error) {
+	var info models.TourismInfo
+	err := database.DB.Order("id asc").First(&info).Error
+	if err != nil {
+		info = models.TourismInfo{}
+	}
+
+	info.OperationalDays = input.OperationalDays
+	info.OperationalHours = input.OperationalHours
+	info.TicketPrice = input.TicketPrice
+	info.TicketNote = input.TicketNote
+	info.ParkingMotor = input.ParkingMotor
+	info.ParkingCar = input.ParkingCar
+	info.LocationName = input.LocationName
+	info.LocationRegion = input.LocationRegion
+	info.Tip1Title = input.Tip1Title
+	info.Tip1Desc = input.Tip1Desc
+	info.Tip2Title = input.Tip2Title
+	info.Tip2Desc = input.Tip2Desc
+	info.Tip3Title = input.Tip3Title
+	info.Tip3Desc = input.Tip3Desc
+
+	if info.ID == 0 {
+		err = database.DB.Create(&info).Error
+	} else {
+		err = database.DB.Save(&info).Error
+	}
+	if err != nil {
+		return dto.TourismInfoDTO{}, err
+	}
+
+	input.ID = info.ID
+	return input, nil
+}
+
+func GetTourismFacilities() ([]dto.TourismFacilityDTO, error) {
+	var list []models.TourismFacility
+	if err := database.DB.Order("id asc").Find(&list).Error; err != nil {
+		return nil, err
+	}
+	var dtos []dto.TourismFacilityDTO
+	for _, f := range list {
+		dtos = append(dtos, dto.TourismFacilityDTO{
+			ID:          f.ID,
+			Title:       f.Title,
+			Description: f.Description,
+			ImageURL:    f.ImageURL,
+			Badge:       f.Badge,
+			ColSpan:     f.ColSpan,
+		})
+	}
+	return dtos, nil
+}
+
+func CreateTourismFacility(input dto.TourismFacilityDTO) (dto.TourismFacilityDTO, error) {
+	colSpan := input.ColSpan
+	if colSpan == "" {
+		colSpan = "small"
+	}
+	f := models.TourismFacility{
+		Title:       input.Title,
+		Description: input.Description,
+		ImageURL:    input.ImageURL,
+		Badge:       input.Badge,
+		ColSpan:     colSpan,
+	}
+	if err := database.DB.Create(&f).Error; err != nil {
+		return dto.TourismFacilityDTO{}, err
+	}
+	input.ID = f.ID
+	input.ColSpan = f.ColSpan
+	return input, nil
+}
+
+func UpdateTourismFacility(id string, input dto.TourismFacilityDTO) (dto.TourismFacilityDTO, error) {
+	var f models.TourismFacility
+	if err := database.DB.First(&f, id).Error; err != nil {
+		return dto.TourismFacilityDTO{}, err
+	}
+	f.Title = input.Title
+	f.Description = input.Description
+	f.ImageURL = input.ImageURL
+	f.Badge = input.Badge
+	if input.ColSpan != "" {
+		f.ColSpan = input.ColSpan
+	}
+	if err := database.DB.Save(&f).Error; err != nil {
+		return dto.TourismFacilityDTO{}, err
+	}
+	input.ID = f.ID
+	return input, nil
+}
+
+func DeleteTourismFacility(id string) error {
+	return database.DB.Delete(&models.TourismFacility{}, id).Error
+}

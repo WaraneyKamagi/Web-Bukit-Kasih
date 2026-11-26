@@ -24,6 +24,20 @@ export default function Navigation() {
     navigate('/');
   };
 
+  const handleGoToMap = () => {
+    setIsOpen(false);
+    const mapEl = document.getElementById('peta-lokasi');
+    if (mapEl) {
+      mapEl.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigate('/informasi');
+      setTimeout(() => {
+        const el = document.getElementById('peta-lokasi');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 350);
+    }
+  };
+
   const navLinks = [
     { name: 'Beranda', path: '/' },
     { name: 'Aktivitas & Ziarah', path: '/experiences' },
@@ -100,14 +114,14 @@ export default function Navigation() {
               </span>
             </button>
 
-            <a 
-              href="https://www.google.com/maps/search/?api=1&query=Bukit+Kasih+Kanonang" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="hidden lg:inline-block bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container px-5 py-2 rounded-full font-body-md text-xs hover:bg-primary/90 dark:hover:bg-primary-container/80 transition-colors shadow-sm"
+            <button
+              type="button"
+              onClick={handleGoToMap}
+              className="hidden lg:inline-flex items-center gap-1.5 bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container px-5 py-2 rounded-full font-body-md text-xs font-semibold hover:bg-primary/90 dark:hover:bg-primary-container/80 transition-colors shadow-sm cursor-pointer"
             >
-              Peta Lokasi
-            </a>
+              <span className="material-symbols-outlined text-[16px]">map</span>
+              <span>Peta Lokasi</span>
+            </button>
 
             {/* Authentication State Buttons */}
             {user ? (
@@ -194,6 +208,14 @@ export default function Navigation() {
                 {link.name}
               </NavLink>
             ))}
+            <button
+              type="button"
+              onClick={handleGoToMap}
+              className="w-full text-left py-2.5 px-4 rounded-xl font-body-md text-sm text-primary dark:text-secondary-fixed font-semibold hover:bg-primary-container/10 flex items-center gap-2 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[18px]">map</span>
+              <span>Peta Lokasi Wisata</span>
+            </button>
             {user ? (
               <>
                 <div className="border-t border-outline-variant/20 my-2 pt-2"></div>

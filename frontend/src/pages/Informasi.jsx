@@ -1,10 +1,65 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useFeedback } from '../context/FeedbackContext';
+import { tourismInfoService } from '../services/api';
+import { resolveImageUrl } from '../utils/imageHelper';
 import Toast from '../components/Toast';
-import heroBg from '../assets/hero_bukit_kasih.png';
+import InteractiveMapSection from '../components/InteractiveMapSection';
+import heroBg from '../assets/informasi_pengunjung.webp';
 import belerangImg from '../assets/belerang.png';
 import ibadahImg from '../assets/ibadah.png';
 import reliefImg from '../assets/relief.png';
+
+const DEFAULT_TOURISM_INFO = {
+  operationalDays: 'Setiap Hari',
+  operationalHours: '08:00 - 18:00 WITA',
+  ticketPrice: 'Rp 5.000 / orang',
+  ticketNote: '(Belum termasuk parkir)',
+  parkingMotor: 'Motor: Rp 3.000',
+  parkingCar: 'Mobil: Rp 5.000',
+  locationName: 'Kanonang, Kawangkoan',
+  locationRegion: 'Kab. Minahasa, Sulut',
+  tip1Title: 'Gunakan Sepatu yang Nyaman',
+  tip1Desc: 'Anda akan mendaki sekitar 2.400 anak tangga. Hindari sandal tipis atau sepatu hak tinggi.',
+  tip2Title: 'Bawa Pakaian Hangat',
+  tip2Desc: 'Lokasi bukit berada di ketinggian ~800 mdpl. Cuaca bisa menjadi dingin dan berkabut terutama di sore hari.',
+  tip3Title: 'Bawa Botol Minum',
+  tip3Desc: 'Jaga hidrasi Anda selama pendakian. Tersedia warung kecil di sepanjang jalan, namun membawa air minum sendiri sangat disarankan.',
+};
+
+const DEFAULT_FACILITIES = [
+  {
+    id: 1,
+    title: 'Kuliner & Kopi Kawangkoan',
+    description: 'Nikmati Kopi Kawangkoan legendaris berpadu dengan Biapong (Bakpao khas Minahasa) hangat dan kacang garing Kawangkoan di warung tradisional sekitar bukit.',
+    image: heroBg,
+    badge: 'Wajib Coba',
+    colSpan: 'large',
+  },
+  {
+    id: 2,
+    title: 'Rebus Telur Belerang',
+    description: 'Rasakan keunikan merebus telur mentah secara langsung di dalam air kawah belerang yang mendidih alami.',
+    image: belerangImg,
+    badge: '',
+    colSpan: 'small',
+  },
+  {
+    id: 3,
+    title: 'Oleh-oleh & Souvenir',
+    description: 'Temukan aneka kerajinan tangan khas dari kayu, tempurung kelapa, serta anyaman tradisional Minahasa di lapak souvenir.',
+    image: reliefImg,
+    badge: '',
+    colSpan: 'small',
+  },
+  {
+    id: 4,
+    title: 'Penyewaan Baju Adat & Jasa Foto',
+    description: 'Kenakan pakaian adat Minahasa dan berfoto dengan latar pemandangan bukit yang berkabut. Warga lokal menyediakan penyewaan baju dan jasa foto cetak kilat.',
+    image: ibadahImg,
+    badge: '',
+    colSpan: 'large',
+  },
+];
 
 export default function Informasi() {
   const { addInquiry } = useFeedback();
@@ -14,8 +69,28 @@ export default function Informasi() {
     message: ''
   });
 
+  const [info, setInfo] = useState(DEFAULT_TOURISM_INFO);
+  const [facilities, setFacilities] = useState(DEFAULT_FACILITIES);
   const [toastMessage, setToastMessage] = useState('');
   const [isToastOpen, setIsToastOpen] = useState(false);
+
+  useEffect(() => {
+    tourismInfoService.get()
+      .then((data) => {
+        if (data && data.operationalHours) {
+          setInfo({ ...DEFAULT_TOURISM_INFO, ...data });
+        }
+      })
+      .catch(() => {});
+
+    tourismInfoService.getFacilities()
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setFacilities(data);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -51,33 +126,36 @@ export default function Informasi() {
         </div>
       </section>
 
-      {/* Quick Info Grid */}
+      {/* Quick Info Grid (Dinamis dari Management Informasi Wisata) */}
       <section className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-16 -mt-24 relative z-20">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="glass-panel-light p-6 rounded-24 shadow-lg text-left">
             <span className="material-symbols-outlined text-[36px] text-primary mb-4">schedule</span>
             <h3 className="font-headline-md text-headline-md text-on-surface mb-2">Jam Operasional</h3>
-            <p className="font-body-md text-body-md text-subtext">Setiap Hari<br />08:00 - 18:00 WITA</p>
+            <p className="font-body-md text-body-md text-subtext">{info.operationalDays}<br />{info.operationalHours}</p>
           </div>
           <div className="glass-panel-light p-6 rounded-24 shadow-lg text-left">
             <span className="material-symbols-outlined text-[36px] text-primary mb-4">payments</span>
             <h3 className="font-headline-md text-headline-md text-on-surface mb-2">Tiket Masuk</h3>
-            <p className="font-body-md text-body-md text-subtext">Rp 5.000 / orang<br />(Belum termasuk parkir)</p>
+            <p className="font-body-md text-body-md text-subtext">{info.ticketPrice}<br />{info.ticketNote}</p>
           </div>
           <div className="glass-panel-light p-6 rounded-24 shadow-lg text-left">
             <span className="material-symbols-outlined text-[36px] text-primary mb-4">local_parking</span>
             <h3 className="font-headline-md text-headline-md text-on-surface mb-2">Biaya Parkir</h3>
-            <p className="font-body-md text-body-md text-subtext">Motor: Rp 3.000<br />Mobil: Rp 5.000</p>
+            <p className="font-body-md text-body-md text-subtext">{info.parkingMotor}<br />{info.parkingCar}</p>
           </div>
           <div className="glass-panel-light p-6 rounded-24 shadow-lg text-left">
             <span className="material-symbols-outlined text-[36px] text-primary mb-4">explore</span>
             <h3 className="font-headline-md text-headline-md text-on-surface mb-2">Lokasi Utama</h3>
-            <p className="font-body-md text-body-md text-subtext">Kanonang, Kawangkoan<br />Kab. Minahasa, Sulut</p>
+            <p className="font-body-md text-body-md text-subtext">{info.locationName}<br />{info.locationRegion}</p>
           </div>
         </div>
       </section>
 
-      {/* Facilities & Culinary Bento Grid */}
+      {/* Interactive Embedded Map Section */}
+      <InteractiveMapSection />
+
+      {/* Facilities & Culinary Bento Grid (Dinamis dari Management Informasi Wisata) */}
       <section className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-16 text-left">
         <div className="mb-12">
           <span className="font-label-caps text-label-caps text-primary tracking-widest uppercase mb-2 block">Lokal & Otentik</span>
@@ -86,76 +164,39 @@ export default function Informasi() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter">
-          
-          {/* Card 1: Kuliner Kawangkoan */}
-          <div className="md:col-span-8 group relative rounded-24 overflow-hidden h-[400px] shadow-sm">
-            <img 
-              alt="Kuliner khas Minahasa di Kawangkoan" 
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuByW9AKaOIs_Raw1bhXbrdRmOG_4Q_86r_uwDXQEQFQDmquCtEJ8g9RGZxVC_gMRoDdutKjjryd40NjKjiW1Z8ZWtSUSghZ6o7Ws7CaAnCFVmfrrWBawrLSZpGaNqbjk3TyyYskEgXWWuTODR4BtPvCID6iGnywmV6em3m9Tg_TkqbsI5fig6wtli7Nbi5092GtEkjTXJr0iI22fMujfuiyKjEpHU_otz70kcByZfh3STRtBua5yET8bVBDuRfmPW9V7v0QJAbq4bk"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-            <div className="absolute bottom-0 left-0 p-8 text-white">
-              <span className="bg-accent-gold/90 text-on-surface px-3 py-1 rounded-full font-label-caps text-label-caps tracking-widest uppercase mb-2 inline-block">Wajib Coba</span>
-              <h3 className="font-headline-lg text-headline-lg mb-2">Kuliner & Kopi Kawangkoan</h3>
-              <p className="font-body-md text-body-md text-white/90 max-w-xl">
-                Nikmati Kopi Kawangkoan legendaris berpadu dengan Biapong (Bakpao khas Minahasa) hangat dan kacang garing Kawangkoan di warung tradisional sekitar bukit.
-              </p>
-            </div>
-          </div>
-
-          {/* Card 2: Rebus Telur */}
-          <div className="md:col-span-4 group relative rounded-24 overflow-hidden h-[400px] shadow-sm">
-            <img 
-              alt="Merebus telur langsung di kawah belerang" 
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              src={belerangImg}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-            <div className="absolute bottom-0 left-0 p-6 text-white">
-              <h3 className="font-headline-md text-headline-md mb-2">Rebus Telur Belerang</h3>
-              <p className="font-body-md text-body-md text-white/90">
-                Rasakan keunikan merebus telur mentah secara langsung di dalam air kawah belerang yang mendidih alami.
-              </p>
-            </div>
-          </div>
-
-          {/* Card 3: Kerajinan Tangan */}
-          <div className="md:col-span-4 group relative rounded-24 overflow-hidden h-[400px] shadow-sm">
-            <img 
-              alt="Kerajinan tangan kayu Minahasa" 
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              src={reliefImg}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-            <div className="absolute bottom-0 left-0 p-6 text-white">
-              <h3 className="font-headline-md text-headline-md mb-2">Oleh-oleh & Souvenir</h3>
-              <p className="font-body-md text-body-md text-white/90">
-                Temukan aneka kerajinan tangan khas dari kayu, tempurung kelapa, serta anyaman tradisional Minahasa di lapak souvenir.
-              </p>
-            </div>
-          </div>
-
-          {/* Card 4: Sewa Pakaian Adat */}
-          <div className="md:col-span-8 group relative rounded-24 overflow-hidden h-[400px] shadow-sm">
-            <img 
-              alt="Foto pakaian adat Minahasa" 
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              src={ibadahImg}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-            <div className="absolute bottom-0 left-0 p-8 text-white">
-              <h3 className="font-headline-lg text-headline-lg mb-2">Penyewaan Baju Adat & Jasa Foto</h3>
-              <p className="font-body-md text-body-md text-white/90 max-w-xl">
-                Kenakan pakaian adat Minahasa dan berfoto dengan latar pemandangan bukit yang berkabut. Warga lokal menyediakan penyewaan baju dan jasa foto cetak kilat.
-              </p>
-            </div>
-          </div>
-
+          {facilities.map((fac) => {
+            const isLarge = fac.colSpan === 'large';
+            return (
+              <div
+                key={fac.id || fac.ID || fac.title}
+                className={`${isLarge ? 'md:col-span-8' : 'md:col-span-4'} group relative rounded-24 overflow-hidden h-[400px] shadow-sm`}
+              >
+                <img
+                  alt={fac.title}
+                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  src={resolveImageUrl(fac.image)}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                <div className={`absolute bottom-0 left-0 ${isLarge ? 'p-8' : 'p-6'} text-white`}>
+                  {fac.badge && (
+                    <span className="bg-accent-gold/90 text-on-surface px-3 py-1 rounded-full font-label-caps text-label-caps tracking-widest uppercase mb-2 inline-block">
+                      {fac.badge}
+                    </span>
+                  )}
+                  <h3 className={`${isLarge ? 'font-headline-lg text-headline-lg' : 'font-headline-md text-headline-md'} mb-2`}>
+                    {fac.title}
+                  </h3>
+                  <p className={`font-body-md text-body-md text-white/90 ${isLarge ? 'max-w-xl' : ''}`}>
+                    {fac.description}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
-      {/* Visitor Tips Section */}
+      {/* Visitor Tips Section (Dinamis dari Management Informasi Wisata) */}
       <section className="bg-surface-container-low py-20 text-left">
         <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop flex flex-col md:flex-row gap-12 items-center">
           <div className="md:w-1/2">
@@ -165,18 +206,24 @@ export default function Informasi() {
               Mengingat area wisata ini menanjak dan memiliki suhu udara yang sejuk, berikut adalah beberapa tips praktis agar perjalanan Anda tetap nyaman:
             </p>
             <div className="space-y-4">
-              <div className="flex items-start">
-                <span className="material-symbols-outlined text-primary mr-3 mt-1">check_circle</span>
-                <p className="font-body-md text-body-md text-on-surface"><strong>Gunakan Sepatu yang Nyaman:</strong> Anda akan mendaki sekitar 2.400 anak tangga. Hindari sandal tipis atau sepatu hak tinggi.</p>
-              </div>
-              <div className="flex items-start">
-                <span className="material-symbols-outlined text-primary mr-3 mt-1">check_circle</span>
-                <p className="font-body-md text-body-md text-on-surface"><strong>Bawa Pakaian Hangat:</strong> Lokasi bukit berada di ketinggian ~800 mdpl. Cuaca bisa menjadi dingin dan berkabut terutama di sore hari.</p>
-              </div>
-              <div className="flex items-start">
-                <span className="material-symbols-outlined text-primary mr-3 mt-1">check_circle</span>
-                <p className="font-body-md text-body-md text-on-surface"><strong>Bawa Botol Minum:</strong> Jaga hidrasi Anda selama pendakian. Tersedia warung kecil di sepanjang jalan, namun membawa air minum sendiri sangat disarankan.</p>
-              </div>
+              {info.tip1Title && (
+                <div className="flex items-start">
+                  <span className="material-symbols-outlined text-primary mr-3 mt-1">check_circle</span>
+                  <p className="font-body-md text-body-md text-on-surface"><strong>{info.tip1Title}:</strong> {info.tip1Desc}</p>
+                </div>
+              )}
+              {info.tip2Title && (
+                <div className="flex items-start">
+                  <span className="material-symbols-outlined text-primary mr-3 mt-1">check_circle</span>
+                  <p className="font-body-md text-body-md text-on-surface"><strong>{info.tip2Title}:</strong> {info.tip2Desc}</p>
+                </div>
+              )}
+              {info.tip3Title && (
+                <div className="flex items-start">
+                  <span className="material-symbols-outlined text-primary mr-3 mt-1">check_circle</span>
+                  <p className="font-body-md text-body-md text-on-surface"><strong>{info.tip3Title}:</strong> {info.tip3Desc}</p>
+                </div>
+              )}
             </div>
           </div>
 

@@ -78,6 +78,15 @@ export const activityService = {
   delete: (id) => fetchWithAuth(`/activities/${id}`, { method: 'DELETE' }),
 };
 
+export const tourismInfoService = {
+  get: () => fetchWithAuth('/tourism-info'),
+  update: (data) => fetchWithAuth('/tourism-info', { method: 'PUT', body: JSON.stringify(data) }),
+  getFacilities: () => fetchWithAuth('/tourism-facilities'),
+  createFacility: (data) => fetchWithAuth('/tourism-facilities', { method: 'POST', body: JSON.stringify(data) }),
+  updateFacility: (id, data) => fetchWithAuth(`/tourism-facilities/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteFacility: (id) => fetchWithAuth(`/tourism-facilities/${id}`, { method: 'DELETE' }),
+};
+
 export const authService = {
   login: (credentials) => fetchWithAuth('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),
   googleLogin: (idToken) => fetchWithAuth('/auth/google', { method: 'POST', body: JSON.stringify({ idToken }) }),

@@ -130,7 +130,7 @@ export default function LoginModal({ isOpen, onClose }) {
   return (
     <div 
       onClick={handleBackdropClick}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in"
     >
       <div className="bg-surface dark:bg-inverse-surface border border-outline-variant/30 rounded-[28px] shadow-2xl w-full max-w-md p-8 animate-fade-up relative">
         

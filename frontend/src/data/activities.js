@@ -2,6 +2,7 @@ import ibadahImg from '../assets/ibadah.png';
 import salibImg from '../assets/salib.png';
 import reliefImg from '../assets/relief.png';
 import belerangImg from '../assets/belerang.png';
+import infoImg from '../assets/informasi_pengunjung.webp';
 
 export const activities = [
   {
@@ -61,7 +62,7 @@ export const activities = [
     title: 'Kuliner Kopi & Biapong Kawangkoan',
     location: 'Sekitar Kawasan Wisata',
     description: 'Menikmati kelezatan legendaris Kopi Susu Kawangkoan tradisional berpadu dengan Biapong (Bakpao khas Minahasa) hangat yang manis atau gurih setelah puas menjelajah bukit.',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuByW9AKaOIs_Raw1bhXbrdRmOG_4Q_86r_uwDXQEQFQDmquCtEJ8g9RGZxVC_gMRoDdutKjjryd40NjKjiW1Z8ZWtSUSghZ6o7Ws7CaAnCFVmfrrWBawrLSZpGaNqbjk3TyyYskEgXWWuTODR4BtPvCID6iGnywmV6em3m9Tg_TkqbsI5fig6wtli7Nbi5092GtEkjTXJr0iI22fMujfuiyKjEpHU_otz70kcByZfh3STRtBua5yET8bVBDuRfmPW9V7v0QJAbq4bk',
+    image: infoImg,
     categories: ['Kuliner'],
     hours: 'Warung Buka 07:00 - 20:00 WITA',
     meta: 'Kuliner Khas',

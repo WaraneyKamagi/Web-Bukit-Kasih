@@ -9,8 +9,8 @@ import { activityService } from '../services/api';
 import { resolveImageUrl } from '../utils/imageHelper';
 
 // Import Assets
-import heroBg from '../assets/hero_bukit_kasih.png';
-import ibadahImg from '../assets/ibadah.png';
+import heroMonumen from '../assets/hero_monumen.webp';
+import backgroundZiarah from '../assets/background_ziarah.webp';
 
 export default function Experiences() {
   const [activeFilter, setActiveFilter] = useState('Ziarah');
@@ -169,9 +169,9 @@ export default function Experiences() {
       <section className="relative w-full h-[600px] flex items-center justify-center overflow-hidden bg-surface-container-lowest">
         <div className="absolute inset-0 z-0">
           <img 
-            alt="Tempat ibadah di puncak Bukit Kasih" 
+            alt="Tempat ibadah di lereng Bukit Kasih" 
             className="w-full h-full object-cover object-center scale-105" 
-            src={ibadahImg}
+            src={backgroundZiarah}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/60 to-background"></div>
           <div className="absolute inset-0 bg-radial from-black/50 via-black/25 to-transparent"></div>
@@ -251,6 +251,10 @@ export default function Experiences() {
                     alt={act.title} 
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
                     src={resolveImageUrl(act.image)}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = backgroundZiarah;
+                    }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent"></div>
                   
@@ -325,9 +329,9 @@ export default function Experiences() {
       >
         <div className="absolute inset-0 z-0">
           <img 
-            alt="Pemandangan perbukitan Minahasa" 
+            alt="Monumen Tugu Toleransi Bukit Kasih" 
             className="w-full h-full object-cover" 
-            src={heroBg}
+            src={heroMonumen}
           />
           <div className="absolute inset-0 bg-primary-container/20 dark:bg-black/60 backdrop-blur-[2px]"></div>
         </div>
@@ -405,9 +409,13 @@ export default function Experiences() {
           <div className="flex flex-col gap-6">
             <div className="w-full h-64 rounded-2xl overflow-hidden shadow-inner bg-slate-100">
               <img 
-                src={selectedActivity.image} 
+                src={resolveImageUrl(selectedActivity.image)} 
                 alt={selectedActivity.title} 
                 className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = backgroundZiarah;
+                }}
               />
             </div>
             

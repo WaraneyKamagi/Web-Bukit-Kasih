@@ -110,3 +110,75 @@ func DeleteDestination(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Destination deleted successfully"})
 }
+
+// --- TOURISM INFO & FACILITIES ---
+
+func GetTourismInfo(c *gin.Context) {
+	info, err := services.GetTourismInfo()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memuat informasi wisata"})
+		return
+	}
+	c.JSON(http.StatusOK, info)
+}
+
+func UpdateTourismInfo(c *gin.Context) {
+	var input dto.TourismInfoDTO
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format data informasi wisata tidak valid"})
+		return
+	}
+	updated, err := services.UpdateTourismInfo(input)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memperbarui informasi wisata"})
+		return
+	}
+	c.JSON(http.StatusOK, updated)
+}
+
+func GetTourismFacilities(c *gin.Context) {
+	facilities, err := services.GetTourismFacilities()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memuat fasilitas wisata"})
+		return
+	}
+	c.JSON(http.StatusOK, facilities)
+}
+
+func CreateTourismFacility(c *gin.Context) {
+	var input dto.TourismFacilityDTO
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format data fasilitas tidak valid"})
+		return
+	}
+	created, err := services.CreateTourismFacility(input)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menambahkan fasilitas wisata"})
+		return
+	}
+	c.JSON(http.StatusCreated, created)
+}
+
+func UpdateTourismFacility(c *gin.Context) {
+	id := c.Param("id")
+	var input dto.TourismFacilityDTO
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format data fasilitas tidak valid"})
+		return
+	}
+	updated, err := services.UpdateTourismFacility(id, input)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memperbarui fasilitas wisata"})
+		return
+	}
+	c.JSON(http.StatusOK, updated)
+}
+
+func DeleteTourismFacility(c *gin.Context) {
+	id := c.Param("id")
+	if err := services.DeleteTourismFacility(id); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus fasilitas wisata"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "Fasilitas wisata berhasil dihapus"})
+}

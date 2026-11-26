@@ -1,4 +1,4 @@
-import heroBg from '../assets/hero_bukit_kasih.png';
+import heroBg from '../assets/sejarah_salib.webp';
 import ibadahImg from '../assets/ibadah.png';
 import salibImg from '../assets/salib.png';
 import reliefImg from '../assets/relief.png';
@@ -10,8 +10,8 @@ export default function Sejarah() {
       <section className="relative min-h-[85vh] md:min-h-[90vh] flex items-center pt-20 overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
-            alt="Pemandangan tempat ibadah di Puncak Bukit Kasih"
-            className="w-full h-full object-cover object-center"
+            alt="Monumen Salib Kasih di Bukit Kasih"
+            className="w-full h-full object-cover object-[center_30%]"
             src={heroBg}
           />
           <div className="absolute inset-0 hero-gradient"></div>

@@ -67,7 +67,7 @@ func seedActivities() {
 				Title:       "Kuliner Kopi & Biapong Kawangkoan",
 				Location:    "Sekitar Kawasan Wisata",
 				Description: "Menikmati kelezatan legendaris Kopi Susu Kawangkoan tradisional berpadu dengan Biapong (Bakpao khas Minahasa) hangat yang manis atau gurih setelah puas menjelajah bukit.",
-				ImageURL:    "https://lh3.googleusercontent.com/aida-public/AB6AXuByW9AKaOIs_Raw1bhXbrdRmOG_4Q_86r_uwDXQEQFQDmquCtEJ8g9RGZxVC_gMRoDdutKjjryd40NjKjiW1Z8ZWtSUSghZ6o7Ws7CaAnCFVmfrrWBawrLSZpGaNqbjk3TyyYskEgXWWuTODR4BtPvCID6iGnywmV6em3m9Tg_TkqbsI5fig6wtli7Nbi5092GtEkjTXJr0iI22fMujfuiyKjEpHU_otz70kcByZfh3STRtBua5yET8bVBDuRfmPW9V7v0QJAbq4bk",
+				ImageURL:    "/src/assets/informasi_pengunjung.webp",
 				Categories:  "Kuliner",
 				Hours:       "Warung Buka 07:00 - 20:00 WITA",
 				Meta:        "Kuliner Khas",
@@ -171,5 +171,71 @@ func seedDestinations() {
 		if res.RowsAffected > 0 {
 			log.Println("Synchronized Salib Kasih height (53 meter) in existing destinations table.")
 		}
+	}
+}
+
+func seedTourismInfo() {
+	var count int64
+	DB.Model(&models.TourismInfo{}).Count(&count)
+	if count == 0 {
+		info := models.TourismInfo{
+			OperationalDays:  "Setiap Hari",
+			OperationalHours: "08:00 - 18:00 WITA",
+			TicketPrice:      "Rp 5.000 / orang",
+			TicketNote:       "(Belum termasuk parkir)",
+			ParkingMotor:     "Motor: Rp 3.000",
+			ParkingCar:       "Mobil: Rp 5.000",
+			LocationName:     "Kanonang, Kawangkoan",
+			LocationRegion:   "Kab. Minahasa, Sulut",
+			Tip1Title:        "Gunakan Sepatu yang Nyaman",
+			Tip1Desc:         "Anda akan mendaki sekitar 2.400 anak tangga. Hindari sandal tipis atau sepatu hak tinggi.",
+			Tip2Title:        "Bawa Pakaian Hangat",
+			Tip2Desc:         "Lokasi bukit berada di ketinggian ~800 mdpl. Cuaca bisa menjadi dingin dan berkabut terutama di sore hari.",
+			Tip3Title:        "Bawa Botol Minum",
+			Tip3Desc:         "Jaga hidrasi Anda selama pendakian. Tersedia warung kecil di sepanjang jalan, namun membawa air minum sendiri sangat disarankan.",
+		}
+		DB.Create(&info)
+		log.Println("Seeded initial TourismInfo successfully.")
+	}
+}
+
+func seedTourismFacilities() {
+	var count int64
+	DB.Model(&models.TourismFacility{}).Count(&count)
+	if count == 0 {
+		facilities := []models.TourismFacility{
+			{
+				Title:       "Kuliner & Kopi Kawangkoan",
+				Description: "Nikmati Kopi Kawangkoan legendaris berpadu dengan Biapong (Bakpao khas Minahasa) hangat dan kacang garing Kawangkoan di warung tradisional sekitar bukit.",
+				ImageURL:    "/src/assets/informasi_pengunjung.webp",
+				Badge:       "Wajib Coba",
+				ColSpan:     "large",
+			},
+			{
+				Title:       "Rebus Telur Belerang",
+				Description: "Rasakan keunikan merebus telur mentah secara langsung di dalam air kawah belerang yang mendidih alami.",
+				ImageURL:    "/src/assets/belerang.png",
+				Badge:       "",
+				ColSpan:     "small",
+			},
+			{
+				Title:       "Oleh-oleh & Souvenir",
+				Description: "Temukan aneka kerajinan tangan khas dari kayu, tempurung kelapa, serta anyaman tradisional Minahasa di lapak souvenir.",
+				ImageURL:    "/src/assets/relief.png",
+				Badge:       "",
+				ColSpan:     "small",
+			},
+			{
+				Title:       "Penyewaan Baju Adat & Jasa Foto",
+				Description: "Kenakan pakaian adat Minahasa dan berfoto dengan latar pemandangan bukit yang berkabut. Warga lokal menyediakan penyewaan baju dan jasa foto cetak kilat.",
+				ImageURL:    "/src/assets/ibadah.png",
+				Badge:       "",
+				ColSpan:     "large",
+			},
+		}
+		for _, f := range facilities {
+			DB.Create(&f)
+		}
+		log.Println("Seeded initial TourismFacilities successfully.")
 	}
 }

@@ -110,6 +110,14 @@ func SetupRouter() *gin.Engine {
 		api.PUT("/destinations/:id", middleware.AuthMiddleware(), middleware.AdminOnly(), handlers.UpdateDestination)
 		api.DELETE("/destinations/:id", middleware.AuthMiddleware(), middleware.AdminOnly(), handlers.DeleteDestination)
 
+		// Tourism Information & Facilities Management routes
+		api.GET("/tourism-info", handlers.GetTourismInfo)
+		api.PUT("/tourism-info", middleware.AuthMiddleware(), middleware.AdminOnly(), handlers.UpdateTourismInfo)
+		api.GET("/tourism-facilities", handlers.GetTourismFacilities)
+		api.POST("/tourism-facilities", middleware.AuthMiddleware(), middleware.AdminOnly(), handlers.CreateTourismFacility)
+		api.PUT("/tourism-facilities/:id", middleware.AuthMiddleware(), middleware.AdminOnly(), handlers.UpdateTourismFacility)
+		api.DELETE("/tourism-facilities/:id", middleware.AuthMiddleware(), middleware.AdminOnly(), handlers.DeleteTourismFacility)
+
 		// Upload Image route
 		api.POST("/upload", middleware.AuthMiddleware(), middleware.AdminOnly(), handlers.UploadImage)
 	}

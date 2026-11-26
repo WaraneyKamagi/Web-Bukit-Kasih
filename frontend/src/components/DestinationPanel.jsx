@@ -2,6 +2,8 @@ import { useRef, useEffect, useState } from 'react';
 import TravelCard from './TravelCard';
 import Modal from './Modal';
 import { destinationService } from '../services/api';
+import { resolveImageUrl } from '../utils/imageHelper';
+import heroBg from '../assets/hero_bukit_kasih.png';
 
 export default function DestinationPanel() {
   const sectionRef = useRef(null);
@@ -122,9 +124,13 @@ export default function DestinationPanel() {
             {/* Modal Image banner */}
             <div className="w-full h-64 rounded-2xl overflow-hidden shadow-inner bg-slate-100">
               <img 
-                src={selectedCat.image} 
-                alt={selectedCat.altText} 
+                src={resolveImageUrl(selectedCat.image)} 
+                alt={selectedCat.altText || selectedCat.title} 
                 className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = heroBg;
+                }}
               />
             </div>
             

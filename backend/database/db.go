@@ -51,14 +51,22 @@ func InitDB() {
 			&models.Bookmark{},
 			&models.Activity{},
 			&models.Destination{},
+			&models.TourismInfo{},
+			&models.TourismFacility{},
 		)
 		if err != nil {
 			log.Fatalf("AutoMigration failed: %v", err)
 		}
 		log.Println("Database schemas auto-migrated successfully.")
 	} else {
-		log.Println("AutoMigrate diabaikan (AUTO_MIGRATE != true).")
+		// Tetap pastikan tabel baru TourismInfo & TourismFacility termigrasi
+		_ = DB.AutoMigrate(&models.TourismInfo{}, &models.TourismFacility{})
+		log.Println("AutoMigrate diabaikan (AUTO_MIGRATE != true), tabel TourismInfo & TourismFacility diverifikasi.")
 	}
+
+	// Pastikan data awal informasi wisata selalu terisi jika tabel masih kosong
+	seedTourismInfo()
+	seedTourismFacilities()
 
 	// Seed initial data
 	if os.Getenv("SEED_DATA") == "true" {

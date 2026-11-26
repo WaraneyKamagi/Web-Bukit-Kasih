@@ -23,7 +23,7 @@ export default function Modal({ isOpen, onClose, title, children }) {
   return (
     <div 
       onClick={handleBackdropClick}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-all duration-300 animate-fade-in"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-all duration-300 animate-fade-in"
     >
       <div className="bg-surface dark:bg-inverse-surface border border-outline-variant/30 rounded-[28px] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.35)] w-full max-w-2xl max-h-[85vh] overflow-y-auto flex flex-col animate-fade-up">
         {/* Modal Header */}
