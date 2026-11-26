@@ -95,6 +95,12 @@ export const authService = {
   logout: () => fetchWithAuth('/auth/logout', { method: 'POST' }),
 };
 
+export const adminService = {
+  getUsers: () => fetchWithAuth('/users'),
+  getAIConfig: () => fetchWithAuth('/admin/ai-config'),
+  updateAIConfig: (data) => fetchWithAuth('/admin/ai-config', { method: 'PUT', body: JSON.stringify(data) }),
+};
+
 export const bookmarkService = {
   getAll: () => fetchWithAuth('/bookmarks'),
   toggle: (activityId, title = '') => fetchWithAuth('/bookmarks/toggle', { method: 'POST', body: JSON.stringify({ activityId, title }) }),

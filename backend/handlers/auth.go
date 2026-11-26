@@ -140,3 +140,58 @@ func GoogleLogin(c *gin.Context) {
 		},
 	})
 }
+
+// GetAllUsers returns the list of registered users for Admin Dashboard
+func GetAllUsers(c *gin.Context) {
+	users, err := services.GetAllUsers()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memuat daftar pengguna"})
+		return
+	}
+	c.JSON(http.StatusOK, users)
+}
+
+// GetAIConfig returns the current masked Groq API key status for Admin Dashboard
+func GetAIConfig(c *gin.Context) {
+	c.JSON(http.StatusOK, services.GetAIConfig())
+}
+
+// UpdateAIConfig allows Admin to update the Groq API token and model directly from Admin Dashboard
+func UpdateAIConfig(c *gin.Context) {
+	var input struct {
+		ApiKey string `json:"apiKey"`
+		Model  string `json:"model"`
+	}
+
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format input konfigurasi AI tidak valid"})
+		return
+	}
+
+	apiKey := strings.TrimSpace(input.ApiKey)
+	model := strings.TrimSpace(input.Model)
+
+	if apiKey == "" && model == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Masukkan Token API Groq baru atau pilih model AI"})
+		return
+	}
+
+	adminEmail, _ := c.Get("userEmail")
+	adminEmailStr := "pengelola@bukitkasih.com"
+	if s, ok := adminEmail.(string); ok && s != "" {
+		adminEmailStr = s
+	}
+
+	updatedConfig, err := services.UpdateAIConfig(apiKey, model, adminEmailStr)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menyimpan konfigurasi Token API Groq"})
+		return
+	}
+
+	services.LogAdminAction(adminEmailStr, "UPDATE_GROQ_API_KEY", "Updated Groq AI Configuration", c.ClientIP())
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "Konfigurasi Token API Groq berhasil diperbarui dan langsung aktif!",
+		"config":  updatedConfig,
+	})
+}

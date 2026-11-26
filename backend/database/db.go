@@ -53,16 +53,20 @@ func InitDB() {
 			&models.Destination{},
 			&models.TourismInfo{},
 			&models.TourismFacility{},
+			&models.SystemSetting{},
 		)
 		if err != nil {
 			log.Fatalf("AutoMigration failed: %v", err)
 		}
 		log.Println("Database schemas auto-migrated successfully.")
 	} else {
-		// Tetap pastikan tabel baru TourismInfo & TourismFacility termigrasi
-		_ = DB.AutoMigrate(&models.TourismInfo{}, &models.TourismFacility{})
-		log.Println("AutoMigrate diabaikan (AUTO_MIGRATE != true), tabel TourismInfo & TourismFacility diverifikasi.")
+		// Tetap pastikan tabel baru TourismInfo, TourismFacility, & SystemSetting termigrasi
+		_ = DB.AutoMigrate(&models.TourismInfo{}, &models.TourismFacility{}, &models.SystemSetting{})
+		log.Println("AutoMigrate diabaikan (AUTO_MIGRATE != true), tabel TourismInfo, TourismFacility & SystemSetting diverifikasi.")
 	}
+
+	// Muat ulang GROQ_API_KEY & GROQ_MODEL jika pernah diperbarui oleh Admin lewat Dashboard
+	loadDynamicSystemSettings()
 
 	// Pastikan data awal informasi wisata selalu terisi jika tabel masih kosong
 	seedTourismInfo()
@@ -89,6 +93,20 @@ func hashPassword(password string) string {
 		log.Fatalf("Failed to hash password: %v", err)
 	}
 	return string(bytes)
+}
+
+func loadDynamicSystemSettings() {
+	var apiKeySetting models.SystemSetting
+	if err := DB.Where("key = ?", "GROQ_API_KEY").First(&apiKeySetting).Error; err == nil && apiKeySetting.Value != "" {
+		config.AppConfig.GroqAPIKey = apiKeySetting.Value
+		log.Println("Loaded dynamic GROQ_API_KEY from database settings.")
+	}
+
+	var modelSetting models.SystemSetting
+	if err := DB.Where("key = ?", "GROQ_MODEL").First(&modelSetting).Error; err == nil && modelSetting.Value != "" {
+		config.AppConfig.GroqModel = modelSetting.Value
+		log.Println("Loaded dynamic GROQ_MODEL from database settings.")
+	}
 }
 
 func seedUsers() {

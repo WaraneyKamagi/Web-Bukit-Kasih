@@ -57,6 +57,11 @@ func SetupRouter() *gin.Engine {
 		api.POST("/auth/logout", handlers.Logout)
 		api.GET("/auth/profile", middleware.AuthMiddleware(), handlers.GetProfile)
 
+		// Admin User Management & Dynamic Groq API Token Configuration routes
+		api.GET("/users", middleware.AuthMiddleware(), middleware.AdminOnly(), handlers.GetAllUsers)
+		api.GET("/admin/ai-config", middleware.AuthMiddleware(), middleware.AdminOnly(), handlers.GetAIConfig)
+		api.PUT("/admin/ai-config", middleware.AuthMiddleware(), middleware.AdminOnly(), handlers.UpdateAIConfig)
+
 		// Announcement routes
 		api.GET("/announcements/active", handlers.GetActiveAnnouncement)
 		api.POST("/announcements", middleware.AuthMiddleware(), middleware.AdminOnly(), handlers.UpdateAnnouncement)

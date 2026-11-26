@@ -57,3 +57,10 @@ type TourismFacility struct {
 	Badge       string `json:"badge"`
 	ColSpan     string `json:"colSpan"` // "large" (8 cols) or "small" (4 cols)
 }
+
+type SystemSetting struct {
+	ID        uint      `gorm:"primaryKey" json:"id"`
+	Key       string    `gorm:"uniqueIndex;not null" json:"key"`
+	Value     string    `gorm:"type:text" json:"value"`
+	UpdatedBy string    `json:"updatedBy"`
+}

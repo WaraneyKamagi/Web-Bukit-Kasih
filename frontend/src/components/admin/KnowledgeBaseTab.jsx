@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { knowledgeService } from '../../services/api';
+import { knowledgeService, adminService } from '../../services/api';
 
 export default function KnowledgeBaseTab({ showToast }) {
   const { token, user } = useAuth();
@@ -13,6 +13,52 @@ export default function KnowledgeBaseTab({ showToast }) {
   const [kCategory, setKCategory] = useState('');
   const [kContent, setKContent] = useState('');
   const [kKeywords, setKKeywords] = useState('');
+
+  // State Konfigurasi Token API Groq di Tab Kelola Pengetahuan (Chatbot RAG)
+  const [aiConfig, setAiConfig] = useState({
+    maskedApiKey: 'Memuat...',
+    model: 'llama-3.3-70b-versatile',
+    isConfigured: true,
+  });
+  const [newApiKey, setNewApiKey] = useState('');
+  const [selectedModel, setSelectedModel] = useState('llama-3.3-70b-versatile');
+  const [isSavingKey, setIsSavingKey] = useState(false);
+
+  const fetchAIConfig = async () => {
+    try {
+      const data = await adminService.getAIConfig();
+      if (data) {
+        setAiConfig(data);
+        if (data.model) setSelectedModel(data.model);
+      }
+    } catch (error) {
+      console.error('Gagal mengambil konfigurasi AI:', error);
+    }
+  };
+
+  const handleSaveGroqConfig = async (e) => {
+    e.preventDefault();
+    if (!newApiKey.trim() && !selectedModel) {
+      showToast('Masukkan Token API Groq baru atau pilih model AI.', 'error');
+      return;
+    }
+    setIsSavingKey(true);
+    try {
+      const res = await adminService.updateAIConfig({
+        apiKey: newApiKey.trim(),
+        model: selectedModel,
+      });
+      if (res?.config) {
+        setAiConfig(res.config);
+      }
+      setNewApiKey('');
+      showToast(res?.message || 'Token API Groq berhasil diperbarui!', 'success');
+    } catch (err) {
+      showToast('Gagal menyimpan Token API Groq: ' + err.message, 'error');
+    } finally {
+      setIsSavingKey(false);
+    }
+  };
 
   const fetchKnowledgeDocs = async () => {
     try {
@@ -28,6 +74,7 @@ export default function KnowledgeBaseTab({ showToast }) {
   useEffect(() => {
     if (user && user.role === 'Pengelola') {
       fetchKnowledgeDocs();
+      fetchAIConfig();
     }
   }, [user, token]);
 
@@ -79,7 +126,59 @@ export default function KnowledgeBaseTab({ showToast }) {
   };
 
   return (
-    <div className="glass-panel-light dark:glass-panel rounded-24 p-6 border border-outline-variant/20">
+    <div className="space-y-6">
+      {/* Kartu Pengaturan Token API Groq */}
+      <div className="glass-panel-light dark:glass-panel rounded-24 p-6 border border-outline-variant/20 text-left">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-primary dark:text-secondary-fixed">key</span>
+              <h3 className="text-base font-bold text-on-surface">Pengaturan Token API Groq (LLM Chatbot Kawan Kasih)</h3>
+              <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase ${aiConfig.isConfigured ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600'}`}>
+                {aiConfig.isConfigured ? 'Aktif' : 'Fallback'}
+              </span>
+            </div>
+            <p className="text-xs text-subtext mt-1">
+              Perbarui Token API Groq secara langsung apabila kuota token lama sudah habis. Token Saat Ini: <code className="font-mono font-bold text-primary dark:text-secondary-fixed">{aiConfig.maskedApiKey}</code>
+            </p>
+          </div>
+        </div>
+        <form onSubmit={handleSaveGroqConfig} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div className="md:col-span-6">
+            <label className="block text-xs font-semibold mb-1">Token API Groq Baru</label>
+            <input
+              type="password"
+              value={newApiKey}
+              onChange={(e) => setNewApiKey(e.target.value)}
+              placeholder="Masukkan Token API Groq baru (gsk_...)"
+              className="w-full p-2.5 rounded-xl border border-outline-variant/40 bg-white dark:bg-black/40 text-xs text-on-surface"
+            />
+          </div>
+          <div className="md:col-span-3">
+            <label className="block text-xs font-semibold mb-1">Model AI</label>
+            <select
+              value={selectedModel}
+              onChange={(e) => setSelectedModel(e.target.value)}
+              className="w-full p-2.5 rounded-xl border border-outline-variant/40 bg-white dark:bg-black/40 text-xs text-on-surface"
+            >
+              <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+              <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+              <option value="mixtral-8x7b-32768">mixtral-8x7b-32768</option>
+            </select>
+          </div>
+          <div className="md:col-span-3">
+            <button
+              type="submit"
+              disabled={isSavingKey}
+              className="w-full py-2.5 px-4 bg-primary hover:bg-primary/90 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer"
+            >
+              {isSavingKey ? 'Menyimpan...' : 'Simpan Token API'}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div className="glass-panel-light dark:glass-panel rounded-24 p-6 border border-outline-variant/20">
       <div className="flex justify-between items-center mb-6">
         <div>
           <h3 className="text-lg font-bold text-on-surface mb-1">Kelola Basis Pengetahuan (Context Injection)</h3>
@@ -200,6 +299,7 @@ export default function KnowledgeBaseTab({ showToast }) {
           )}
         </div>
       )}
+      </div>
     </div>
   );
 }

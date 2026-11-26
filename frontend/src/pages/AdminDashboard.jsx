@@ -12,6 +12,7 @@ import KnowledgeBaseTab from '../components/admin/KnowledgeBaseTab';
 import ReviewModerationTab from '../components/admin/ReviewModerationTab';
 import InquiriesTab from '../components/admin/InquiriesTab';
 import ContentManagementTab from '../components/admin/ContentManagementTab';
+import UsersTab from '../components/admin/UsersTab';
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -147,7 +148,7 @@ export default function AdminDashboard() {
 
         {/* Tab Headers */}
         <div className="flex border-b border-outline-variant/30 overflow-x-auto hide-scrollbar mb-8 gap-2">
-          {['ringkasan', 'konten', 'hermes', 'pengumuman', 'knowledge', 'ulasan', 'pesan'].map((tab) => {
+          {['ringkasan', 'konten', 'hermes', 'pengumuman', 'knowledge', 'ulasan', 'pesan', 'pengguna'].map((tab) => {
             const label =
               tab === 'ringkasan'
                 ? 'Ringkasan'
@@ -161,7 +162,9 @@ export default function AdminDashboard() {
                       ? 'Kelola Pengetahuan'
                       : tab === 'ulasan'
                         ? 'Moderasi Ulasan'
-                        : 'Pesan Masuk';
+                        : tab === 'pesan'
+                          ? 'Pesan Masuk'
+                          : 'Pengguna & Token AI';
             const icon =
               tab === 'ringkasan'
                 ? 'dashboard'
@@ -175,7 +178,9 @@ export default function AdminDashboard() {
                       ? 'library_books'
                       : tab === 'ulasan'
                         ? 'rate_review'
-                        : 'mail';
+                        : tab === 'pesan'
+                          ? 'mail'
+                          : 'group';
             const isActive = activeTab === tab;
             return (
               <button
@@ -283,6 +288,9 @@ export default function AdminDashboard() {
 
           {/* TAB 5: MESSAGES & INQUIRIES */}
           {activeTab === 'pesan' && <InquiriesTab showToast={showToast} />}
+
+          {/* TAB 6: USERS VIEW & GROQ API TOKEN CONFIGURATION */}
+          {activeTab === 'pengguna' && <UsersTab showToast={showToast} />}
         </div>
       </div>
 
