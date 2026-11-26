@@ -123,6 +123,7 @@ export const inquiryService = {
 
 export const announcementService = {
   getActive: () => fetchWithAuth('/announcements/active'),
+  getHistory: () => fetchWithAuth('/announcements/history'),
   update: (data) => fetchWithAuth('/announcements', { method: 'POST', body: JSON.stringify(data) }),
 };
 

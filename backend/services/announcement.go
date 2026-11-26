@@ -15,6 +15,13 @@ func GetActiveAnnouncement() (*models.Announcement, error) {
 	return &announcement, nil
 }
 
+// GetAnnouncementHistory retrieves all historical announcements ordered from newest to oldest
+func GetAnnouncementHistory() ([]models.Announcement, error) {
+	var list []models.Announcement
+	err := database.DB.Where("text <> ''").Order("created_at desc").Limit(30).Find(&list).Error
+	return list, err
+}
+
 // UpdateAnnouncement deactivates previous ones and creates a new one
 func UpdateAnnouncement(text string) (*models.Announcement, error) {
 	// Deactivate all previous active announcements

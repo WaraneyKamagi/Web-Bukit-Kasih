@@ -150,14 +150,30 @@ export default function Navigation() {
                         <span>Dashboard Admin</span>
                       </NavLink>
                     ) : (
-                      <NavLink 
-                        to="/profile" 
-                        onClick={() => setIsProfileDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs hover:bg-surface-container-low dark:hover:bg-white/5 text-on-surface"
-                      >
-                        <span className="material-symbols-outlined text-[18px]">person</span>
-                        <span>Profil Saya</span>
-                      </NavLink>
+                      <>
+                        <NavLink 
+                          to="/profile" 
+                          onClick={() => setIsProfileDropdownOpen(false)}
+                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs hover:bg-surface-container-low dark:hover:bg-white/5 text-on-surface"
+                        >
+                          <span className="material-symbols-outlined text-[18px]">person</span>
+                          <span>Profil Saya</span>
+                        </NavLink>
+                        <NavLink 
+                          to="/profile#riwayat-pengumuman" 
+                          onClick={() => {
+                            setIsProfileDropdownOpen(false);
+                            setTimeout(() => {
+                              const el = document.getElementById('riwayat-pengumuman');
+                              if (el) el.scrollIntoView({ behavior: 'smooth' });
+                            }, 200);
+                          }}
+                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs hover:bg-surface-container-low dark:hover:bg-white/5 text-on-surface"
+                        >
+                          <span className="material-symbols-outlined text-[18px]">campaign</span>
+                          <span>Riwayat Pengumuman</span>
+                        </NavLink>
+                      </>
                     )}
                     <button 
                       onClick={handleLogout}
@@ -228,13 +244,28 @@ export default function Navigation() {
                     Dashboard Admin
                   </NavLink>
                 ) : (
-                  <NavLink 
-                    to="/profile" 
-                    onClick={() => setIsOpen(false)}
-                    className="block w-full py-2.5 px-4 rounded-xl text-left font-body-md text-sm text-on-surface hover:bg-surface-container-low dark:hover:bg-white/5"
-                  >
-                    Profil Saya
-                  </NavLink>
+                  <>
+                    <NavLink 
+                      to="/profile" 
+                      onClick={() => setIsOpen(false)}
+                      className="block w-full py-2.5 px-4 rounded-xl text-left font-body-md text-sm text-on-surface hover:bg-surface-container-low dark:hover:bg-white/5"
+                    >
+                      Profil Saya
+                    </NavLink>
+                    <NavLink 
+                      to="/profile#riwayat-pengumuman" 
+                      onClick={() => {
+                        setIsOpen(false);
+                        setTimeout(() => {
+                          const el = document.getElementById('riwayat-pengumuman');
+                          if (el) el.scrollIntoView({ behavior: 'smooth' });
+                        }, 200);
+                      }}
+                      className="block w-full py-2.5 px-4 rounded-xl text-left font-body-md text-sm text-on-surface hover:bg-surface-container-low dark:hover:bg-white/5"
+                    >
+                      Riwayat Pengumuman
+                    </NavLink>
+                  </>
                 )}
                 <button 
                   onClick={() => {

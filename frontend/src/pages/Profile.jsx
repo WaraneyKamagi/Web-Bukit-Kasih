@@ -1,18 +1,21 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useFeedback } from '../context/FeedbackContext';
 import { useBookmark } from '../context/BookmarkContext';
+import { useAnnouncement } from '../context/AnnouncementContext';
 import Toast from '../components/Toast';
 import Modal from '../components/Modal';
-import { activityService } from '../services/api';
+import { activityService, announcementService } from '../services/api';
 import { resolveImageUrl } from '../utils/imageHelper';
 
 export default function Profile() {
   const { user } = useAuth();
   const { inquiries } = useFeedback();
   const { bookmarkedIds, toggleBookmark } = useBookmark();
+  const { announcement: activeAnnouncementText } = useAnnouncement();
   const navigate = useNavigate();
+  const location = useLocation();
   
   // Modal State
   const [selectedAct, setSelectedAct] = useState(null);
@@ -34,6 +37,8 @@ export default function Profile() {
   const [activities, setActivities] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
+  const [announcementHistory, setAnnouncementHistory] = useState([]);
+  const [isLoadingAnnouncements, setIsLoadingAnnouncements] = useState(true);
 
   useEffect(() => {
     activityService.getAll()
@@ -49,6 +54,31 @@ export default function Profile() {
         setIsLoading(false);
       });
   }, []);
+
+  useEffect(() => {
+    setIsLoadingAnnouncements(true);
+    announcementService.getHistory()
+      .then(data => {
+        if (Array.isArray(data)) {
+          setAnnouncementHistory(data);
+        }
+      })
+      .catch(err => {
+        console.error('Gagal memuat riwayat pengumuman:', err);
+      })
+      .finally(() => {
+        setIsLoadingAnnouncements(false);
+      });
+  }, [activeAnnouncementText]);
+
+  useEffect(() => {
+    if (location.hash === '#riwayat-pengumuman') {
+      setTimeout(() => {
+        const el = document.getElementById('riwayat-pengumuman');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 200);
+    }
+  }, [location.hash]);
 
   const showToast = (message, type = 'success') => {
     setToastMessage(message);
@@ -172,12 +202,85 @@ export default function Profile() {
             </div>
           </section>
 
-          {/* Right: Question History */}
-          <section className="lg:col-span-5 space-y-6">
-            <div className="flex items-center gap-2 pb-3 border-b border-outline-variant/25">
-              <span className="material-symbols-outlined text-primary dark:text-secondary-fixed">mail</span>
-              <h2 className="text-xl font-bold text-on-surface">Riwayat Pertanyaan Saya</h2>
+          {/* Right: Announcement History & Question History */}
+          <section className="lg:col-span-5 space-y-10">
+            
+            {/* Sub-Section 1: Riwayat Pengumuman Pengelola */}
+            <div id="riwayat-pengumuman" className="space-y-5 scroll-mt-28">
+              <div className="flex items-center justify-between pb-3 border-b border-outline-variant/25">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-primary dark:text-secondary-fixed">campaign</span>
+                  <h2 className="text-xl font-bold text-on-surface">Riwayat Pengumuman Wisata</h2>
+                </div>
+                <span className="text-[11px] font-bold bg-primary/10 dark:bg-white/10 text-primary dark:text-secondary-fixed px-2.5 py-0.5 rounded-full">
+                  {announcementHistory.length} Siaran
+                </span>
+              </div>
+
+              <div className="space-y-3.5 max-h-[380px] overflow-y-auto pr-1">
+                {isLoadingAnnouncements ? (
+                  <div className="p-8 text-center border border-dashed border-outline-variant/30 rounded-24 bg-white/30 dark:bg-black/5">
+                    <span className="material-symbols-outlined text-2xl text-primary animate-spin mb-1">refresh</span>
+                    <p className="text-xs text-subtext">Memuat riwayat pengumuman...</p>
+                  </div>
+                ) : announcementHistory.length > 0 ? (
+                  announcementHistory.map((item) => {
+                    const isActive = item.isActive;
+                    const formattedDate = item.createdAt
+                      ? new Date(item.createdAt).toLocaleString('id-ID', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : 'Baru saja';
+                    return (
+                      <div
+                        key={item.id || item.ID}
+                        className={`p-4 rounded-2xl border transition-all text-left space-y-2 ${
+                          isActive
+                            ? 'bg-amber-500/10 dark:bg-amber-500/15 border-amber-500/40 shadow-sm'
+                            : 'bg-white/40 dark:bg-black/10 border-outline-variant/20'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 text-[10px] pb-1.5 border-b border-outline-variant/15">
+                          <span className="text-subtext font-medium flex items-center gap-1">
+                            <span className="material-symbols-outlined text-[13px]">schedule</span>
+                            <span>{formattedDate}</span>
+                          </span>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full font-bold uppercase flex items-center gap-1 ${
+                              isActive
+                                ? 'bg-amber-500 text-slate-950'
+                                : 'bg-slate-200 dark:bg-white/10 text-subtext'
+                            }`}
+                          >
+                            {isActive && <span className="w-1.5 h-1.5 rounded-full bg-slate-950 animate-ping" />}
+                            <span>{isActive ? 'Sedang Tayang' : 'Arsip Riwayat'}</span>
+                          </span>
+                        </div>
+                        <p className="text-xs text-on-surface dark:text-slate-200 leading-relaxed font-medium">
+                          {item.text}
+                        </p>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="flex flex-col items-center justify-center p-8 border border-dashed border-outline-variant/30 rounded-24 bg-white/30 dark:bg-black/5 text-center">
+                    <span className="material-symbols-outlined text-3xl text-subtext mb-2">notifications_off</span>
+                    <p className="text-xs text-subtext dark:text-slate-400">Belum ada riwayat pengumuman wisata.</p>
+                  </div>
+                )}
+              </div>
             </div>
+
+            {/* Sub-Section 2: Riwayat Pertanyaan Saya */}
+            <div className="space-y-6">
+              <div className="flex items-center gap-2 pb-3 border-b border-outline-variant/25">
+                <span className="material-symbols-outlined text-primary dark:text-secondary-fixed">mail</span>
+                <h2 className="text-xl font-bold text-on-surface">Riwayat Pertanyaan Saya</h2>
+              </div>
 
             <div className="space-y-4">
               {userInquiries.length > 0 ? (
@@ -228,6 +331,7 @@ export default function Profile() {
                 </div>
               )}
             </div>
+            </div>
           </section>
 
         </div>
@@ -244,7 +348,7 @@ export default function Profile() {
           <div className="flex flex-col gap-6">
             <div className="w-full h-60 rounded-2xl overflow-hidden shadow-inner">
               <img 
-                src={selectedAct.image} 
+                src={resolveImageUrl(selectedAct.image)} 
                 alt={selectedAct.title} 
                 className="w-full h-full object-cover"
               />

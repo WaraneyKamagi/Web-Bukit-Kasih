@@ -24,6 +24,16 @@ func GetActiveAnnouncement(c *gin.Context) {
 	})
 }
 
+// GetAnnouncementHistory retrieves the history of all announcements
+func GetAnnouncementHistory(c *gin.Context) {
+	history, err := services.GetAnnouncementHistory()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memuat riwayat pengumuman"})
+		return
+	}
+	c.JSON(http.StatusOK, history)
+}
+
 // UpdateAnnouncement creates or updates the active announcement
 func UpdateAnnouncement(c *gin.Context) {
 	var input struct {

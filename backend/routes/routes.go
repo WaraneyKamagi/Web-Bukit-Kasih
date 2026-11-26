@@ -64,6 +64,7 @@ func SetupRouter() *gin.Engine {
 
 		// Announcement routes
 		api.GET("/announcements/active", handlers.GetActiveAnnouncement)
+		api.GET("/announcements/history", handlers.GetAnnouncementHistory)
 		api.POST("/announcements", middleware.AuthMiddleware(), middleware.AdminOnly(), handlers.UpdateAnnouncement)
 
 		// Review routes
